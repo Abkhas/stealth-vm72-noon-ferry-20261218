@@ -116,8 +116,51 @@ def scene_base(kind):
     d.text((962, 368), "FERRY →", font=F(19), fill=(255, 240, 190), anchor="mm")
     return im, d
 
+def enrich(d, kind):
+    # lived-in level detail so scenes read as played levels, not diagrams:
+    # floor planks, scattered props, extra shade patches, patrol route,
+    # background wardens with state tags, loot sacks.
+    for x in range(0, 1024, 64):
+        d.line([x, 470, x - 30, 580], fill=(232, 205, 145), width=3)
+    for (x, y, w) in [(60, 500, 150), (300, 530, 120), (820, 520, 90)]:
+        d.ellipse([x, y, x + w, y + 26], fill=(18, 110, 105, 55))
+    # patrol route: dashed path with turn markers
+    for x in range(210, 530, 26):
+        d.line([x, 560, x + 14, 560], fill=(123, 45, 139), width=4)
+    for x in (210, 520):
+        d.ellipse([x - 9, 551, x + 9, 569], outline=(123, 45, 139), width=4)
+    d.text((365, 566), "INES patrol", font=F(16), fill=(123, 45, 139), anchor="ma")
+    # background wardens (no cones: one cone stays the rule)
+    actor(d, 120, 470, (90, 90, 160), INK, "", 0.72)
+    pill(d, 120, 330, "TOMAS 34%", 16)
+    actor(d, 862, 548, (160, 90, 60), INK, "", 0.72)
+    pill(d, 862, 408, "BRUNO 12%", 16)
+    # props per place
+    if kind == "deck":
+        d.rectangle([210, 300, 262, 400], fill=(178, 44, 36), outline=INK, width=3)  # funnel
+        d.ellipse([218, 268, 268, 302], fill=(240, 240, 240), outline=INK, width=2) # smoke
+        for x in (300, 340, 380):
+            d.ellipse([x, 520, x + 34, 552], fill=(196, 140, 78), outline=INK, width=3)  # barrels
+    elif kind == "arcade":
+        for x in (200, 430):
+            d.rectangle([x, 400, x + 120, 470], fill=(150, 100, 60), outline=INK, width=3)  # stalls
+            for i, c in enumerate([(255, 170, 40), (220, 60, 60), (90, 180, 90)]):
+                d.ellipse([x + 12 + i*36, 376, x + 42 + i*36, 404], fill=c, outline=INK, width=2)
+    elif kind == "stair":
+        for x in (240, 330, 420):
+            d.rectangle([x, 430, x + 54, 470], fill=(240, 220, 180), outline=INK, width=3)  # ticket booths
+            d.text((x + 27, 450), "TIX", font=F(17), fill=INK, anchor="mm")
+    else:
+        for x in (200, 320, 440):
+            d.polygon([(x, 470), (x + 30, 416), (x + 60, 470)], fill=(255, 250, 238), outline=INK)  # sacks
+            d.text((x + 30, 448), "$", font=F(22), fill=TEAL, anchor="mm")
+    # loot sacks near exit + rope coils
+    for x in (850, 884):
+        d.ellipse([x, 512, x + 40, 548], fill=(226, 196, 150), outline=INK, width=3)
+    d.ellipse([520, 522, 576, 552], outline=(150, 110, 60), width=6)
+
 def shot1():
-    im, d = scene_base("deck")
+    im, d = scene_base("deck"); enrich(d, "deck")
     header(d, 1, "Noon Deck", "22%", "0:12.0", "$180", "NEAR MISS", TEAL)
     giant_rule(d)
     d.text((28, 142), "NEAR MISS — shade saved you — INES WARY 76% → 18%", font=F(29), fill=INK)
@@ -134,7 +177,7 @@ def shot1():
     footer(d); return im
 
 def shot2():
-    im, d = scene_base("arcade")
+    im, d = scene_base("arcade"); enrich(d, "arcade")
     header(d, 2, "Customs Arcade", "64%", "1:01.4", "$540", "SEEN", RED)
     giant_rule(d)
     d.text((28, 142), "SEEN IN SUN — her line breaks in shade, run", font=F(29), fill=RED)
@@ -148,7 +191,7 @@ def shot2():
     footer(d); return im
 
 def shot3():
-    im, d = scene_base("stair")
+    im, d = scene_base("stair"); enrich(d, "stair")
     header(d, 8, "Ticket Stair", "8%", "0:58.4", "$0", "BELL", ORANGE)
     giant_rule(d)
     d.text((28, 142), "bell heard, not seen — INES turns wrong", font=F(29), fill=INK)
@@ -165,7 +208,7 @@ def shot3():
     footer(d); return im
 
 def shot4():
-    im, d = scene_base("gate")
+    im, d = scene_base("gate"); enrich(d, "gate")
     header(d, 12, "Ferry Gate Yard", "18%", "2:04.7", "$720", "COOLING", TEAL)
     giant_rule(d)
     d.text((28, 142), "she searches west — the shade cools you", font=F(29), fill=INK)
